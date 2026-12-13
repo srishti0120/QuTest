@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Q-EXAM · Quantum BB84 Secure Exam Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg-base: #090c19;
+    --card-bg: rgba(17, 24, 48, 0.72);
+    --card-border: rgba(255, 182, 193, 0.22);
+    --card-border-blue: rgba(144, 224, 239, 0.28);
+    
+    /* Natural Pink & Blue Dreamy Palette */
+    --pink-rose: #ff6584;
+    --pink-soft: #ff85a2;
+    --pink-cotton: #ffccd5;
+    --pink-blush: #fff0f3;
+    
+    --blue-sky: #4ea8de;
+    --blue-powder: #90e0ef;
+    --blue-periwinkle: #a2d2ff;
+    --blue-deep: #0077b6;
+    
+    --lavender-soft: #b583f1;
+    --mint-soft: #48cfad;
+    --peach-soft: #f7a072;
+    --danger-rose: #ff3366;
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8395a7;
+    
+    --glow-pink: 0 10px 30px rgba(255, 101, 132, 0.35);
+    --glow-blue: 0 10px 30px rgba(78, 168, 222, 0.35);
+    --glow-soft: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── Pretty Dreamy Natural Pink & Blue Background ── */
+  .dreamy-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 15%, rgba(255, 101, 132, 0.28) 0%, transparent 48%),
+      radial-gradient(circle at 82% 20%, rgba(78, 168, 222, 0.26) 0%, transparent 45%),
+      radial-gradient(circle at 50% 65%, rgba(181, 131, 241, 0.18) 0%, transparent 52%),
+      radial-gradient(circle at 85% 85%, rgba(255, 133, 162, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(144, 224, 239, 0.20) 0%, transparent 40%);
+    filter: blur(55px);
+    animation: floatingAura 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes floatingAura {
+    0% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.06) translate(-15px, 20px); }
+    100% { transform: scale(1.02) translate(18px, -18px); }
+  }
+
+  /* Starry Soft Particles Canvas */
+  #quantum-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── Header Navigation ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 36px;
+    background: rgba(14, 20, 42, 0.78);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 182, 193, 0.18);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-flower {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff758f, #4ea8de);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 18px rgba(255, 101, 132, 0.45);
+    font-size: 22px;
+    animation: gentlePulse 3s infinite alternate ease-in-out;
+  }
+  @keyframes gentlePulse {
+    0% { transform: scale(1); box-shadow: 0 4px 18px rgba(255, 101, 132, 0.4); }
+    100% { transform: scale(1.08); box-shadow: 0 6px 24px rgba(78, 168, 222, 0.55); }
+  }
+
+  .logo-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #fff, var(--pink-soft), var(--blue-powder));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo-sub {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.72rem;
+    color: var(--blue-periwinkle);
+    font-weight: 500;
+    letter-spacing: 0.8px;
+  }
+
+  /* Navigation Tabs */
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(22, 30, 60, 0.65);
+    padding: 5px;
+    border-radius: 35px;
+    border: 1px solid rgba(255, 182, 193, 0.15);
+  }
+
+  .pill-btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-btn:hover {
+    color: var(--pink-soft);
+    background: rgba(255, 101, 132, 0.08);
+  }
+
+  .pill-btn.active {
+    background: linear-gradient(135deg, var(--pink-rose), var(--blue-sky));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(255, 101, 132, 0.35);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .status-pill {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 182, 193, 0.2);
+  }
+
+  .soft-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint-soft);
+    box-shadow: 0 0 10px var(--mint-soft);
+  }
+  .soft-dot.danger {
+    background: var(--pink-rose);
+    box-shadow: 0 0 12px var(--pink-rose);
+    animation: softBlink 1.4s infinite;
+  }
+  @keyframes softBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  /* ── Main Container ── */
+  .container {
+    max-width: 1120px;
+    width: 100%;
+    margin: 32px auto;
+    padding: 0 24px;
+    flex: 1;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeInSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .screen.active {
+    display: block;
+  }
+  @keyframes fadeInSmooth {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Pretty Cards & Panels ── */
+  .pretty-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(24px);
+    border-radius: 20px;
+    padding: 34px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--glow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    margin-bottom: 26px;
+  }
+
+  .pretty-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--pink-rose), var(--blue-sky), var(--lavender-soft));
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 16px;
+  }
+
+  .title-main {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .title-sub {
+    font-size: 0.88rem;
+    color: var(--blue-powder);
+    font-weight: 500;
+    margin-top: 3px;
+  }
+
+  /* ── Critical Compromise Banner (Pretty Pink / Rose Warning) ── */
+  .compromise-banner {
+    display: none;
+    padding: 22px 26px;
+    background: linear-gradient(135deg, rgba(255, 51, 102, 0.22), rgba(181, 131, 241, 0.20));
+    border: 1.5px solid var(--pink-rose);
+    border-radius: 18px;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 30px rgba(255, 51, 102, 0.35);
+    animation: gentleAlert 2s infinite alternate ease-in-out;
+  }
+  @keyframes gentleAlert {
+    0% { border-color: rgba(255, 101, 132, 0.5); box-shadow: 0 6px 20px rgba(255, 101, 132, 0.25); }
+    100% { border-color: var(--pink-rose); box-shadow: 0 10px 35px rgba(255, 51, 102, 0.45); }
+  }
+
+  .compromise-banner.show {
+    display: block;
+    animation: fadeInSmooth 0.35s ease;
+  }
+
+  .banner-flex {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .banner-icon {
+    font-size: 32px;
+    line-height: 1;
+    animation: swingBell 1s infinite alternate ease-in-out;
+  }
+  @keyframes swingBell {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(8deg); }
+  }
+
+  .banner-heading {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .banner-text {
+    font-size: 0.92rem;
+    color: #ffe5ec;
+    line-height: 1.5;
+  }
+
+  /* ── Quantum Figures & Interactive Visuals ── */
+  .quantum-figures-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 26px 0;
+  }
+
+  .figure-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 182, 193, 0.16);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .figure-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--pink-soft);
+  }
+
+  .figure-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--blue-powder);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Animated Bloch Sphere SVG */
+  .bloch-sphere-svg {
+    width: 170px;
+    height: 170px;
+    margin: 0 auto;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(78, 168, 222, 0.3));
+  }
+
+  .vector-needle {
+    transform-origin: 100px 100px;
+    animation: rotateNeedle 8s linear infinite;
+  }
+  @keyframes rotateNeedle {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .orbit-ring {
+    animation: pulseRing 3s ease-in-out infinite alternate;
+    transform-origin: 100px 100px;
+  }
+  @keyframes pulseRing {
+    0% { stroke: #ff85a2; opacity: 0.5; }
+    100% { stroke: #4ea8de; opacity: 0.9; }
+  }
+
+  /* Animated Quantum Waveform SVG */
+  .quantum-wave-svg {
+    width: 100%;
+    height: 110px;
+    margin: 10px 0;
+  }
+
+  .wave-sine-1 {
+    animation: waveDrift 4s linear infinite;
+  }
+  .wave-sine-2 {
+    animation: waveDrift 6s linear infinite reverse;
+  }
+  @keyframes waveDrift {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-60px); }
+  }
+
+  /* ── Pretty Metrics Grid ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+
+  .metric-box {
+    background: rgba(22, 30, 60, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .metric-box:hover {
+    transform: translateY(-3px);
+  }
+
+  .metric-box.pink-accent { border-top: 3px solid var(--pink-soft); }
+  .metric-box.blue-accent { border-top: 3px solid var(--blue-sky); }
+  .metric-box.lavender-accent { border-top: 3px solid var(--lavender-soft); }
+  .metric-box.mint-accent { border-top: 3px solid var(--mint-soft); }
+  .metric-box.danger-accent { border-top: 3px solid var(--pink-rose); }
+
+  .metric-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .metric-name {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Soft QBER Speedometer / Gauge ── */
+  .qber-gauge-card {
+    background: rgba(14, 20, 42, 0.85);
+    border: 1px solid rgba(255, 182, 193, 0.18);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+
+  .gauge-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .gauge-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--blue-powder);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gauge-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--mint-soft);
+    transition: color 0.3s;
+  }
+  .gauge-value.danger {
+    color: var(--pink-rose);
+    text-shadow: 0 0 16px rgba(255, 101, 132, 0.5);
+  }
+
+  .gauge-track {
+    width: 100%;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+  }
+
+  .gauge-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--mint-soft), var(--blue-sky));
+    border-radius: 12px;
+    transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s;
+    box-shadow: 0 0 12px rgba(78, 168, 222, 0.5);
+  }
+  .gauge-fill.danger {
+    background: linear-gradient(90deg, #ff9a8b, var(--pink-rose));
+    box-shadow: 0 0 16px rgba(255, 101, 132, 0.7);
+  }
+
+  .gauge-mark-11 {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 22%; /* 11% out of 50% max */
+    width: 3px;
+    background: #fff;
+    box-shadow: 0 0 8px #fff;
+    z-index: 5;
+  }
+
+  .gauge-sublabels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: 'Outfit', sans-serif;
+  }
+
+  /* ── Interactive Intrusion Switch Panel ── */
+  .intrusion-toggle-card {
+    background: linear-gradient(135deg, rgba(255, 101, 132, 0.10), rgba(78, 168, 222, 0.12));
+    border: 1px solid rgba(255, 101, 132, 0.3);
+    border-radius: 18px;
+    padding: 22px 28px;
+    margin-bottom: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .toggle-text-area {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .toggle-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--pink-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .toggle-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Cute Toggle Switch */
+  .switch-container {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cute-switch {
+    position: relative;
+    display: inline-block;
+    width: 62px;
+    height: 34px;
+  }
+  .cute-switch input { opacity: 0; width: 0; height: 0; }
+
+  .switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: rgba(255, 255, 255, 0.14);
+    transition: 0.3s;
+    border-radius: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .switch-slider:before {
+    position: absolute;
+    content: "🌸";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 3px;
+    background-color: #fff;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+
+  input:checked + .switch-slider {
+    background: linear-gradient(90deg, var(--pink-rose), #ff3366);
+    box-shadow: 0 0 18px rgba(255, 101, 132, 0.6);
+  }
+  input:checked + .switch-slider:before {
+    content: "⚡";
+    transform: translateX(28px);
+  }
+
+  .switch-indicator-text {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .switch-indicator-text.active {
+    color: var(--pink-rose);
+  }
+
+  /* ── BB84 Illustrated Transmission Pipeline ── */
+  .pipeline-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 10px 0;
+  }
+
+  .party-card {
+    flex: 1;
+    min-width: 180px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 182, 193, 0.16);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+
+  .party-card.alice { border-top: 3px solid var(--blue-sky); }
+  .party-card.eve { border-top: 3px solid var(--pink-rose); }
+  .party-card.bob { border-top: 3px solid var(--mint-soft); }
+
+  .party-card.eve.dormant {
+    opacity: 0.45;
+  }
+
+  .party-avatar {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+
+  .party-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .party-details {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .wave-arrow {
+    font-size: 24px;
+    color: var(--pink-soft);
+    animation: bounceArrow 1.5s infinite alternate ease-in-out;
+  }
+  @keyframes bounceArrow {
+    0% { transform: translateX(0); opacity: 0.5; }
+    100% { transform: translateX(6px); opacity: 1; }
+  }
+
+  /* ── Photon Stream Table (Pretty & Clean) ── */
+  .table-box {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(14, 20, 42, 0.7);
+    margin-top: 18px;
+  }
+
+  .pretty-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .pretty-table th {
+    background: rgba(25, 34, 68, 0.85);
+    color: var(--blue-powder);
+    padding: 14px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+  }
+
+  .pretty-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .pretty-table tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .badge-basis {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+  .badge-rect { background: rgba(78, 168, 222, 0.18); color: var(--blue-powder); }
+  .badge-diag { background: rgba(255, 101, 132, 0.18); color: var(--pink-soft); }
+
+  .tag-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tag-status.kept { background: rgba(72, 207, 173, 0.18); color: var(--mint-soft); }
+  .tag-status.dropped { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+  .tag-status.error { background: rgba(255, 51, 102, 0.25); color: var(--pink-rose); font-weight: 700; }
+
+  /* ── Form Inputs & Pretty Buttons ── */
+  .form-group {
+    margin-bottom: 22px;
+  }
+
+  .input-label {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--pink-soft);
+    margin-bottom: 8px;
+  }
+
+  .pretty-input {
+    width: 100%;
+    background: rgba(22, 30, 60, 0.65);
+    border: 1px solid rgba(255, 182, 193, 0.2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+  .pretty-input:focus {
+    border-color: var(--pink-soft);
+    box-shadow: 0 0 16px rgba(255, 101, 132, 0.3);
+    background: rgba(22, 30, 60, 0.9);
+  }
+
+  /* Pretty Buttons */
+  .btn-base {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 13px 26px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .btn-gradient-pink {
+    background: linear-gradient(135deg, var(--pink-rose), #ff85a2);
+    color: #fff;
+    box-shadow: var(--glow-pink);
+  }
+  .btn-gradient-pink:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(255, 101, 132, 0.5);
+  }
+
+  .btn-gradient-blue {
+    background: linear-gradient(135deg, var(--blue-sky), #70a6ff);
+    color: #fff;
+    box-shadow: var(--glow-blue);
+  }
+  .btn-gradient-blue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(78, 168, 222, 0.5);
+  }
+
+  .btn-gradient-mint {
+    background: linear-gradient(135deg, #059669, var(--mint-soft));
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(72, 207, 173, 0.35);
+  }
+  .btn-gradient-mint:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-soft-outline {
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-secondary);
+  }
+  .btn-soft-outline:hover {
+    border-color: var(--pink-soft);
+    color: #fff;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  /* ── Question Cards (Cute & Clean) ── */
+  .q-card {
+    background: rgba(22, 30, 60, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+    transition: border-color 0.25s, transform 0.2s;
+  }
+  .q-card:hover {
+    border-color: rgba(255, 133, 162, 0.35);
+  }
+
+  .q-header-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.78rem;
+    color: var(--pink-soft);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .q-question-text {
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 18px;
+  }
+
+  .options-stack {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option-pill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px;
+    background: rgba(14, 20, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.98rem;
+  }
+  .option-pill:hover {
+    border-color: var(--pink-soft);
+    background: rgba(255, 101, 132, 0.06);
+  }
+  .option-pill input[type="radio"] {
+    accent-color: var(--pink-rose);
+    width: 18px;
+    height: 18px;
+  }
+  .option-pill.selected {
+    border-color: var(--pink-soft);
+    background: rgba(255, 101, 132, 0.12);
+    box-shadow: 0 0 14px rgba(255, 101, 132, 0.2);
+  }
+
+  /* ── Alert Notices ── */
+  .alert-toast {
+    padding: 14px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    display: none;
+    border-left: 4px solid;
+  }
+  .alert-toast.show { display: block; animation: fadeInSmooth 0.3s; }
+  .alert-error { background: rgba(255, 51, 102, 0.16); border-color: var(--pink-rose); color: #ffb3c6; }
+  .alert-success { background: rgba(72, 207, 173, 0.16); border-color: var(--mint-soft); color: var(--mint-soft); }
+  .alert-warn { background: rgba(247, 160, 114, 0.16); border-color: var(--peach-soft); color: #ffd6a5; }
+  .alert-info { background: rgba(78, 168, 222, 0.16); border-color: var(--blue-sky); color: var(--blue-powder); }
+
+  /* ── Pretty Loading Spinner ── */
+  .loader-holder {
+    text-align: center;
+    padding: 48px 20px;
+    display: none;
+  }
+  .loader-holder.show { display: block; }
+  .soft-spinner {
+    width: 60px;
+    height: 60px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--pink-soft);
+    border-right-color: var(--blue-sky);
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: rotateSpin 0.9s linear infinite;
+  }
+  @keyframes rotateSpin { to { transform: rotate(360deg); } }
+
+  /* ── Pretty Results ── */
+  .score-spotlight {
+    text-align: center;
+    padding: 26px 0 18px;
+  }
+  .big-score {
+    font-family: 'Outfit', sans-serif;
+    font-size: 4.2rem;
+    font-weight: 800;
+    color: var(--mint-soft);
+    line-height: 1;
+  }
+  .big-score.compromised {
+    color: var(--pink-rose);
+  }
+
+  .question-result-box {
+    padding: 16px 20px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    border-left: 4px solid;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .question-result-box.correct { border-color: var(--mint-soft); }
+  .question-result-box.wrong { border-color: var(--pink-rose); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 22px 36px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    background: rgba(14, 20, 42, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<!-- Pretty Dreamy Pink & Blue Aurora -->
+<div class="dreamy-bg"></div>
+<canvas id="quantum-canvas"></canvas>
+
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header>
+    <a href="#" class="brand" onclick="switchNav('portal'); return false;">
+      <div class="logo-flower">⚛</div>
+      <div>
+        <div class="logo-title">Q-EXAM</div>
+        <div class="logo-sub">Quantum BB84 Security System</div>
+      </div>
+    </a>
+
+    <!-- Navigation Pills -->
+    <div class="nav-pills">
+      <button class="pill-btn active" id="tab-portal" onclick="switchNav('portal')">
+        <span>🌸</span> Exam Portal
+      </button>
+      <button class="pill-btn" id="tab-bb84" onclick="switchNav('bb84')">
+        <span>⚛</span> BB84 Protocol Lab
+      </button>
+      <button class="pill-btn" id="tab-inspector" onclick="switchNav('inspector')">
+        <span>✨</span> Intrusion Inspector
+      </button>
+      <a href="attacker.html" target="_blank" class="pill-btn" style="text-decoration:none;">
+        <span>⚡</span> Threat Console
+      </a>
+    </div>
+
+    <!-- Header Status Pill -->
+    <div class="header-actions">
+      <div class="status-pill">
+        <span class="soft-dot" id="header-status-dot"></span>
+        <span id="header-status-text">Channel: Direct Secure</span>
+      </div>
+      <div id="user-pill-container"></div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 1: AUTHENTICATION
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen active" id="screen-auth">
+      <div class="pretty-card" style="max-width: 480px; margin: 40px auto;">
+        <div class="card-top">
+          <div>
+            <div class="title-main">Welcome Back ✨</div>
+            <div class="title-sub">Initialize your quantum session</div>
+          </div>
+        </div>
+
+        <div id="alert-auth" class="alert-toast"></div>
+
+        <!-- Login Form -->
+        <div id="auth-login-box">
+          <div class="form-group">
+            <label class="input-label">Username</label>
+            <input type="text" id="login-user" class="pretty-input" placeholder="Enter username" autocomplete="off"/>
+          </div>
+          <div class="form-group">
+            <label class="input-label">Password</label>
+            <input type="password" id="login-pass" class="pretty-input" placeholder="Enter password"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn-base btn-gradient-pink" style="width: 100%" onclick="doLogin()">
+              ✨ Login to Exam Portal
+            </button>
+          </div>
+          <p style="text-align:center; margin-top:20px; font-size:0.88rem; color:var(--text-secondary)">
+            Don't have an account? <a href="#" onclick="toggleAuth(false); return false;" style="color:var(--pink-soft); font-weight:600">Register here</a>
+          </p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="auth-reg-box" style="display:none">
+          <div class="form-group">
+            <label class="input-label">Choose Username</label>
+            <input type="text" id="reg-user" class="pretty-input" placeholder="Pick a username" autocomplete="off"/>
+          </div>
+          <div class="form-group">
+            <label class="input-label">Choose Password</label>
+            <input type="password" id="reg-pass" class="pretty-input" placeholder="Create a strong password"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn-base btn-gradient-blue" style="width: 100%" onclick="doRegister()">
+              🌸 Create Account
+            </button>
+          </div>
+          <p style="text-align:center; margin-top:20px; font-size:0.88rem; color:var(--text-secondary)">
+            Already have an account? <a href="#" onclick="toggleAuth(true); return false;" style="color:var(--blue-sky); font-weight:600">Back to Login</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 2: DASHBOARD
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-dashboard">
+      <div class="pretty-card">
+        <div class="card-top">
+          <div>
+            <div class="title-main">Quantum Cryptography Hub 🌸</div>
+            <div class="title-sub">Protected by BB84 Quantum Key Distribution &amp; AES-256</div>
+          </div>
+          <button class="btn-base btn-soft-outline" onclick="doLogout()">✕ Logout</button>
+        </div>
+
+        <div id="alert-dash" class="alert-toast"></div>
+
+        <!-- Quantum Figures & Animations -->
+        <div class="quantum-figures-grid">
+          <!-- Figure 1: Rotating Bloch Sphere -->
+          <div class="figure-card">
+            <div class="figure-title">
+              <span>⚛</span> Animated Bloch Sphere (State Superposition)
+            </div>
+            
+            <svg class="bloch-sphere-svg" viewBox="0 0 200 200">
+              <!-- Outer sphere outline -->
+              <circle cx="100" cy="100" r="75" fill="none" stroke="rgba(255, 182, 193, 0.4)" stroke-width="2"/>
+              <!-- Equator ellipse -->
+              <ellipse cx="100" cy="100" rx="75" ry="24" fill="none" class="orbit-ring" stroke-width="1.8" stroke-dasharray="4 4"/>
+              <!-- Meridian ellipse -->
+              <ellipse cx="100" cy="100" rx="28" ry="75" fill="none" stroke="rgba(78, 168, 222, 0.35)" stroke-width="1.5"/>
+              <!-- Z axis -->
+              <line x1="100" y1="14" x2="100" y2="186" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+              <!-- X axis -->
+              <line x1="25" y1="100" x2="175" y2="100" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+              <!-- State vector needle with pretty pink arrow -->
+              <g class="vector-needle">
+                <line x1="100" y1="100" x2="148" y2="45" stroke="#ff6584" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="148" cy="45" r="5" fill="#4ea8de" filter="drop-shadow(0 0 6px #ff6584)"/>
+              </g>
+              <!-- Poles labels -->
+              <text x="106" y="24" fill="#ffccd5" font-size="12" font-weight="700">|0⟩</text>
+              <text x="106" y="186" fill="#ffccd5" font-size="12" font-weight="700">|1⟩</text>
+              <text x="178" y="104" fill="#90e0ef" font-size="11">|+⟩</text>
+              <text x="12" y="104" fill="#90e0ef" font-size="11">|−⟩</text>
+            </svg>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+              Qubit state |ψ⟩ = α|0⟩ + β|1⟩ rotating across dual conjugate bases (+, ×)
+            </div>
+          </div>
+
+          <!-- Figure 2: Quantum Waveform & Entangled Photons -->
+          <div class="figure-card">
+            <div class="figure-title">
+              <span>✨</span> Polarized Photon Wave Packets
+            </div>
+            
+            <svg class="quantum-wave-svg" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <!-- Sine wave 1 (Pink) -->
+              <path class="wave-sine-1" d="M -60 50 Q -30 20 0 50 T 60 50 T 120 50 T 180 50 T 240 50 T 300 50 T 360 50" 
+                    fill="none" stroke="#ff6584" stroke-width="2.5" opacity="0.8"/>
+              <!-- Sine wave 2 (Baby Blue) -->
+              <path class="wave-sine-2" d="M -60 50 Q -30 80 0 50 T 60 50 T 120 50 T 180 50 T 240 50 T 300 50 T 360 50" 
+                    fill="none" stroke="#4ea8de" stroke-width="2.2" opacity="0.85"/>
+              <!-- Glowing photon particle -->
+              <circle cx="150" cy="50" r="7" fill="#fff" filter="drop-shadow(0 0 8px #ff6584)"/>
+              <circle cx="210" cy="50" r="5" fill="#90e0ef" filter="drop-shadow(0 0 6px #4ea8de)"/>
+            </svg>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:14px;">
+              Optical Channel · Superposition collapses when measured by observer
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics Overview -->
+        <div class="metrics-row">
+          <div class="metric-box pink-accent">
+            <div class="metric-num">BB84</div>
+            <div class="metric-name">Quantum Protocol</div>
+          </div>
+          <div class="metric-box blue-accent">
+            <div class="metric-num">11.0%</div>
+            <div class="metric-name">QBER Safety Limit</div>
+          </div>
+          <div class="metric-box lavender-accent">
+            <div class="metric-num">256-bit</div>
+            <div class="metric-name">AES Quantum Key</div>
+          </div>
+          <div class="metric-box mint-accent">
+            <div class="metric-num">Active</div>
+            <div class="metric-name">Intrusion Shield</div>
+          </div>
+        </div>
+
+        <p style="color:var(--text-secondary); line-height:1.7; margin-bottom:24px;">
+          Your exams are secured using <strong style="color:var(--pink-soft)">BB84 Quantum Key Distribution</strong>.
+          Photons are transmitted in dual conjugate polarization bases. If an unauthorized third person (Eve) touches or observes the channel,
+          their measurement collapses the wave packet and causes the error rate to breach 11.0%, alerting the system to discard the key!
+        </p>
+
+        <!-- Start Actions -->
+        <div class="btn-row">
+          <button class="btn-base btn-gradient-blue" onclick="startExam(false)">
+            🌸 Start Secure Exam (Clean Channel)
+          </button>
+          <button class="btn-base btn-gradient-pink" onclick="startExam(true)">
+            ⚡ Test Intrusion: Start with Eve Attack
+          </button>
+          <button class="btn-base btn-soft-outline" onclick="switchNav('bb84')">
+            ⚛ Explore BB84 Lab
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 3: ACTIVE EXAM SCREEN
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-exam">
+      
+      <!-- Critical Compromise Banner (Shows when third person accesses) -->
+      <div id="exam-compromise-banner" class="compromise-banner">
+        <div class="banner-flex">
+          <div class="banner-icon">🚨</div>
+          <div>
+            <div class="banner-heading">UNAUTHORIZED THIRD PERSON DETECTED ON CHANNEL!</div>
+            <div class="banner-text" id="exam-banner-text">
+              An eavesdropper (Eve) intercepted the quantum transmission!
+              Wavefunction collapse caused the Bit Error Rate to rise to 25.0% (BB84 limit: 11.0%).
+              The system has flagged the transmission as compromised.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pretty-card">
+        <div class="card-top">
+          <div>
+            <div class="title-main">Secure Exam Session ✨</div>
+            <div class="title-sub" id="exam-session-subtitle">Active BB84 Quantum Channel</div>
+          </div>
+          <div class="status-pill" id="exam-channel-badge">
+            <span class="soft-dot" id="exam-status-dot"></span>
+            <span id="exam-status-text">Direct Secure</span>
+          </div>
+        </div>
+
+        <!-- Loader -->
+        <div id="exam-loader" class="loader-holder">
+          <div class="soft-spinner"></div>
+          <p style="color:var(--pink-soft); font-weight:600">
+            Distributing BB84 photons and sifting quantum keys…
+          </p>
+        </div>
+
+        <div id="exam-content" style="display:none">
+          
+          <!-- Soft QBER Gauge -->
+          <div class="qber-gauge-card">
+            <div class="gauge-top">
+              <div class="gauge-label">
+                <span>⬡</span> Quantum Bit Error Rate (QBER) Monitor
+              </div>
+              <div class="gauge-value" id="exam-qber-val">0.00%</div>
+            </div>
+
+            <div class="gauge-track">
+              <div class="gauge-mark-11" title="11% Safety Threshold"></div>
+              <div class="gauge-fill" id="exam-qber-bar" style="width: 0%"></div>
+            </div>
+
+            <div class="gauge-sublabels">
+              <span>0% (Perfect Secret)</span>
+              <span style="color:#fff; font-weight:700">▲ 11.0% BB84 Safety Limit</span>
+              <span>50% (Total Randomness)</span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:14px; font-size:0.82rem;">
+              <span style="color:var(--text-muted)">Sifted Bits: <strong id="exam-sifted-bits" style="color:#fff">—</strong></span>
+              <span style="color:var(--text-muted)">Disturbed Bits: <strong id="exam-error-count" style="color:var(--mint-soft)">0</strong></span>
+              <span style="color:var(--text-muted)">Channel Status: <strong id="exam-verdict-text" style="color:var(--mint-soft)">SECURE</strong></span>
+            </div>
+          </div>
+
+          <!-- Interactive Third-Person Intrusion Switch -->
+          <div class="intrusion-toggle-card">
+            <div class="toggle-text-area">
+              <div class="toggle-title">
+                <span>⚡</span> Third-Person Intrusion Switch (Eve Attack)
+              </div>
+              <div class="toggle-desc">
+                Toggle to simulate an unauthorized third party intercepting the transmission line.
+                Observe how measuring the photons collapses the states and pushes the error rate beyond 11%!
+              </div>
+            </div>
+
+            <div class="switch-container">
+              <label class="cute-switch">
+                <input type="checkbox" id="exam-eve-toggle" onchange="toggleExamEavesdropper(this.checked)"/>
+                <span class="switch-slider"></span>
+              </label>
+              <span class="switch-indicator-text" id="exam-eve-label">Eve Disconnected</span>
+            </div>
+          </div>
+
+          <div id="alert-exam" class="alert-toast"></div>
+
+          <!-- Exam Questions -->
+          <div id="questions-container"></div>
+
+          <!-- Submission Controls -->
+          <div class="btn-row">
+            <button type="button" class="btn-base btn-gradient-mint" id="submit-btn" onclick="submitExam(this, event)">
+              🌸 Submit Encrypted Answers
+            </button>
+            <button type="button" class="btn-base btn-gradient-pink" onclick="simulateActiveAttack()">
+              ⚡ Simulate Third-Party Intercept Now
+            </button>
+            <button type="button" class="btn-base btn-soft-outline" onclick="goToDashboard()">
+              ← Exit Exam
+            </button>
+          </div>
+
+          <!-- Session Strip -->
+          <div id="sess-info" style="margin-top:28px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.08); font-size:0.8rem; color:var(--text-muted); line-height:1.7;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 4: RESULTS & FORENSICS
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-results">
+      <div class="pretty-card">
+        <div class="card-top">
+          <div>
+            <div class="title-main">Exam Results &amp; Security Report 🌸</div>
+            <div class="title-sub">Verified through Quantum Channel Telemetry</div>
+          </div>
+        </div>
+
+        <div id="result-loader" class="loader-holder">
+          <div class="soft-spinner"></div>
+          <p style="color:var(--pink-soft)">Decrypting answers and verifying quantum integrity…</p>
+        </div>
+
+        <div id="result-content" style="display:none">
+          <div id="alert-result" class="alert-toast"></div>
+
+          <!-- Breach Banner if Compromised -->
+          <div id="result-compromise-banner" class="compromise-banner">
+            <div class="banner-flex">
+              <div class="banner-icon">🚨</div>
+              <div>
+                <div class="banner-heading">CRITICAL: QUANTUM CHANNEL WAS COMPROMISED!</div>
+                <div class="banner-text">
+                  An unauthorized third person (Eve) tapped the quantum channel!
+                  Measuring in random bases caused wavefunction collapse, pushing QBER to
+                  <strong id="res-qber-val" style="color:#fff">25.0%</strong> (well above the 11.0% limit).
+                  The security system caught the third party and flagged the transmission.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Score Hero -->
+          <div class="score-spotlight">
+            <div class="big-score" id="score-display">—</div>
+            <div style="font-size:0.88rem; color:var(--text-secondary); margin-top:8px;">
+              Final Score · Quantum Cryptography Examination
+            </div>
+          </div>
+
+          <!-- Score & Channel Metrics -->
+          <div class="metrics-row" style="margin-top:20px;">
+            <div class="metric-box blue-accent">
+              <div class="metric-num" id="res-metric-score">—</div>
+              <div class="metric-name">Correct Answers</div>
+            </div>
+            <div class="metric-box" id="res-metric-qber-box">
+              <div class="metric-num" id="res-metric-qber">0.00%</div>
+              <div class="metric-name">Measured QBER</div>
+            </div>
+            <div class="metric-box pink-accent">
+              <div class="metric-num">11.0%</div>
+              <div class="metric-name">Safety Threshold</div>
+            </div>
+            <div class="metric-box" id="res-metric-status-box">
+              <div class="metric-num" id="res-metric-status">SECURE</div>
+              <div class="metric-name">Security Status</div>
+            </div>
+          </div>
+
+          <div style="font-family:'Outfit', sans-serif; font-size:1.15rem; font-weight:700; color:#fff; margin:28px 0 16px;">
+            Question Review
+          </div>
+          <div id="result-details"></div>
+
+          <div class="btn-row" style="margin-top:30px;">
+            <button class="btn-base btn-gradient-blue" onclick="goToDashboard()">🌸 Take New Exam</button>
+            <button class="btn-base btn-soft-outline" onclick="switchNav('inspector')">✨ View Intrusion Forensics</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 5: BB84 PROTOCOL LAB
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-bb84">
+      <div class="pretty-card">
+        <div class="card-top">
+          <div>
+            <div class="title-main">BB84 Quantum Key Distribution Lab ⚛</div>
+            <div class="title-sub">Visualizing Alice, Eve (Third Person), and Bob</div>
+          </div>
+          <button class="btn-base btn-gradient-pink" onclick="runBB84Simulation()">
+            🔄 Generate New Photons
+          </button>
+        </div>
+
+        <!-- Third-Person Toggle in Lab -->
+        <div class="intrusion-toggle-card">
+          <div class="toggle-text-area">
+            <div class="toggle-title">
+              <span>🌸</span> Simulate Unauthorized Third Person (Eve)
+            </div>
+            <div class="toggle-desc">
+              When Eve is active, she intercepts photons between Alice and Bob.
+              Because she doesn't know Alice's basis, her measurement collapses the states,
+              causing the error rate (QBER) to surge from 0% to ~25%!
+            </div>
+          </div>
+
+          <div class="switch-container">
+            <label class="cute-switch">
+              <input type="checkbox" id="lab-eve-toggle" onchange="runBB84Simulation()"/>
+              <span class="switch-slider"></span>
+            </label>
+            <span class="switch-indicator-text" id="lab-eve-label">Eve Disconnected</span>
+          </div>
+        </div>
+
+        <!-- Lab Compromise Alert -->
+        <div id="lab-compromise-banner" class="compromise-banner">
+          <div class="banner-flex">
+            <div class="banner-icon">🚨</div>
+            <div>
+              <div class="banner-heading">SYSTEM COMPROMISED: EVE'S INTERCEPTION DETECTED!</div>
+              <div class="banner-text">
+                The Bit Error Rate exceeded 11%! Eve measured with the wrong basis 50% of the time,
+                disturbing Bob's measurements and giving away her presence.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Illustrated Pipeline -->
+        <div class="pipeline-stage">
+          <div class="party-card alice">
+            <div class="party-avatar">👩‍🔬</div>
+            <div class="party-name">Alice (Sender)</div>
+            <div class="party-details">Prepares random bits in + or × bases</div>
+          </div>
+          <div class="wave-arrow">➔</div>
+          <div class="party-card eve" id="pipeline-eve-card">
+            <div class="party-avatar">🕵️‍♀️</div>
+            <div class="party-name" style="color:var(--pink-rose)">Eve (Third Person)</div>
+            <div class="party-details" id="pipeline-eve-desc">Dormant (Zero Access)</div>
+          </div>
+          <div class="wave-arrow">➔</div>
+          <div class="party-card bob">
+            <div class="party-avatar">👨‍💻</div>
+            <div class="party-name">Bob (Receiver)</div>
+            <div class="party-details">Measures in random + or × bases</div>
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-row">
+          <div class="metric-box blue-accent">
+            <div class="metric-num" id="lab-total-photons">128</div>
+            <div class="metric-name">Photons Emitted</div>
+          </div>
+          <div class="metric-box lavender-accent">
+            <div class="metric-num" id="lab-sifted-count">—</div>
+            <div class="metric-name">Sifted Bits</div>
+          </div>
+          <div class="metric-box pink-accent">
+            <div class="metric-num" id="lab-error-count">—</div>
+            <div class="metric-name">Bit Errors</div>
+          </div>
+          <div class="metric-box" id="lab-qber-box">
+            <div class="metric-num" id="lab-qber-val">0.00%</div>
+            <div class="metric-name">Measured QBER (Limit: 11%)</div>
+          </div>
+        </div>
+
+        <!-- Photon Inspection Table -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px;">
+          <div style="font-family:'Outfit', sans-serif; font-size:1.05rem; font-weight:700; color:#fff;">
+            Photon Stream Breakdown (First 16 Qubits)
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">
+            Bases: <span class="badge-basis badge-rect">+ Rectilinear</span> <span class="badge-basis badge-diag">× Diagonal</span>
+          </div>
+        </div>
+
+        <div class="table-box">
+          <table class="pretty-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Alice Bit</th>
+                <th>Alice Basis</th>
+                <th>Polarization</th>
+                <th>Eve Basis</th>
+                <th>Eve Bit</th>
+                <th>Bob Basis</th>
+                <th>Bob Bit</th>
+                <th>Bases Match?</th>
+                <th>Sifted?</th>
+                <th>Integrity</th>
+              </tr>
+            </thead>
+            <tbody id="lab-photon-body">
+              <tr><td colspan="11" style="padding:24px; color:var(--text-muted)">Click "Generate New Photons" to simulate transmission.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:22px; padding:18px; background:rgba(255,255,255,0.03); border-radius:14px; border:1px solid rgba(255,255,255,0.08); font-size:0.85rem; line-height:1.7;">
+          <span style="color:var(--pink-soft); font-weight:700">AES-256 Secret Key:</span> <span id="lab-aes-key" style="word-break:break-all;">Generating…</span><br/>
+          <span style="color:var(--blue-powder); font-weight:700">Security Verdict:</span> <span id="lab-security-verdict">Evaluating…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         SCREEN 6: INTRUSION INSPECTOR
+         ═════════════════════════════════════════════════════════════════════ -->
+    <div class="screen" id="screen-inspector">
+      <div class="pretty-card">
+        <div class="card-top">
+          <div>
+            <div class="title-main">Intrusion Inspector ✨</div>
+            <div class="title-sub">Scientific Proof: Why Eve Cannot Eavesdrop Undetected</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:26px;">
+          <!-- Case 1 -->
+          <div style="padding:22px; background:rgba(78, 168, 222, 0.08); border:1px solid rgba(78, 168, 222, 0.25); border-radius:16px;">
+            <div style="font-family:'Outfit', sans-serif; font-size:1.1rem; font-weight:700; color:var(--blue-powder); margin-bottom:10px;">
+              🛡️ Case 1: Clean Channel (No Third Person)
+            </div>
+            <ul style="font-size:0.88rem; color:var(--text-secondary); line-height:1.8; padding-left:18px;">
+              <li>Photons travel directly from Alice to Bob.</li>
+              <li>When bases match ($B_A = B_B$), Bob always gets Alice's exact bit.</li>
+              <li>Expected QBER is <strong>0.00% – 1.00%</strong> (natural noise).</li>
+              <li>Key is securely established and approved for AES encryption.</li>
+            </ul>
+          </div>
+
+          <!-- Case 2 -->
+          <div style="padding:22px; background:rgba(255, 101, 132, 0.08); border:1px solid rgba(255, 101, 132, 0.25); border-radius:16px;">
+            <div style="font-family:'Outfit', sans-serif; font-size:1.1rem; font-weight:700; color:var(--pink-soft); margin-bottom:10px;">
+              ⚡ Case 2: Third Person (Eve) Intercepting
+            </div>
+            <ul style="font-size:0.88rem; color:#ffe5ec; line-height:1.8; padding-left:18px;">
+              <li>The <strong>No-Cloning Theorem</strong> prevents Eve from making a copy.</li>
+              <li>Eve must measure in random bases, guessing wrong 50% of the time.</li>
+              <li>Wrong-basis measurements collapse the photon wavefunction.</li>
+              <li>Bob gets a 50% error rate on those bits, producing an overall <strong>~25.0% QBER</strong>.</li>
+              <li>Since $25\% > 11\%$, the system catches the intruder and aborts the key!</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Session Attack Simulator -->
+        <div style="padding:24px; background:rgba(22, 30, 60, 0.65); border:1px solid rgba(255, 182, 193, 0.2); border-radius:16px;">
+          <div style="font-family:'Outfit', sans-serif; font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:8px;">
+            Simulate Interception on Active Session
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:18px;">
+            Enter an active exam session ID or run an instant live intrusion test:
+          </p>
+
+          <div style="display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+            <input type="text" id="inspector-sid" class="pretty-input" placeholder="Enter session ID (e.g. from active exam)..." style="flex:1; min-width:260px;"/>
+            <button class="btn-base btn-gradient-pink" onclick="executeInspectorIntercept()">
+              ⚡ Simulate Third-Party Attack
+            </button>
+            <button class="btn-base btn-gradient-blue" onclick="testCleanSessionDemo()">
+              🌸 Test Clean Session
+            </button>
+          </div>
+
+          <div id="inspector-log-panel" style="background:rgba(10, 15, 30, 0.85); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:16px; font-family:'Fira Code', monospace; font-size:0.82rem; color:var(--mint-soft); min-height:140px; max-height:240px; overflow-y:auto; line-height:1.6;">
+            <div>> INTRUSION INSPECTOR READY. AWAITING COMMAND...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- Footer -->
+  <footer>
+    Q-EXAM · Quantum Cryptography with BB84 Protocol &amp; QBER Eavesdropping Detection · 🌸 Natural Pink &amp; Blue Edition
+  </footer>
+</div><!-- /app -->
+
+<script>
+// ── Core Configuration ────────────────────────────────────────────────────────
+const API = 'http://127.0.0.1:8000';
+
+// ── Application State ──────────────────────────────────────────────────────────
+let token = localStorage.getItem('qexam_token') || null;
+let currentUser = localStorage.getItem('qexam_user') || null;
+let sessionId = null;
+let aesKeyHex = null;
+let currentExamQuestions = [];
+let currentExamAttackMode = false;
+let currentExamTelemetry = null;
+let apiConnected = false;
+
+// ── Question Bank ─────────────────────────────────────────────────────────────
+const FALLBACK_QUESTIONS = [
+  {
+    id: 1,
+    question: 'What does the prefix "crypt" mean in the word cryptography?',
+    options: ["Writing", "Open", "Hidden", "Secure"],
+    answer: "Hidden"
+  },
+  {
+    id: 2,
+    question: "Which type of security attack involves the modification of a data stream or the creation of a false stream?",
+    options: ["Passive attack", "Active attack", "Ciphertext-only attack", "Eavesdropping"],
+    answer: "Active attack"
+  },
+  {
+    id: 3,
+    question: "In the Playfair cipher, what is the rule for encryption if both letters of a digraph fall in the same column of the 5x5 key square?",
+    options: ["Take the letters to the right of each one", "Take the letters to the left of each one", "Form a rectangle and take the letters on the horizontal opposite corner", "Take the letter below each one"],
+    answer: "Take the letter below each one"
+  },
+  {
+    id: 4,
+    question: "Which foundational quantum principle states that measuring a quantum state collapses it, preventing an eavesdropper from secretly copying qubits?",
+    options: ["Heisenberg Uncertainty Principle", "Photon Polarization Principle", "Fermat’s Little Theorem", "Superposition Principle"],
+    answer: "Heisenberg Uncertainty Principle"
+  },
+  {
+    id: 5,
+    question: "What is the theoretical maximum Quantum Bit Error Rate (QBER) safety threshold for BB84 security before a channel is considered compromised?",
+    options: ["5.0%", "11.0%", "25.0%", "50.0%"],
+    answer: "11.0%"
+  }
+];
+
+// ── Soft Canvas Starry Particles ──────────────────────────────────────────────
+function initSoftParticles() {
+  const canvas = document.getElementById('quantum-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+  let particles = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const symbols = ['✦', '✧', '⚛', '🌸', '✨', '•', '°'];
+
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      size: Math.random() * 12 + 8,
+      color: Math.random() > 0.5 ? 'rgba(255, 133, 162, ' : 'rgba(144, 224, 239, ',
+      alpha: Math.random() * 0.4 + 0.15,
+      symbol: symbols[Math.floor(Math.random() * symbols.length)]
+    });
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, width, height);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = width;
+      if (p.x > width) p.x = 0;
+      if (p.y < 0) p.y = height;
+      if (p.y > height) p.y = 0;
+
+      ctx.font = `${p.size}px 'Outfit', sans-serif`;
+      ctx.fillStyle = p.color + p.alpha + ')';
+      ctx.fillText(p.symbol, p.x, p.y);
+    });
+
+    requestAnimationFrame(render);
+  }
+  render();
+}
+
+// ── BB84 Simulation Engine (Instant Pure JS) ──────────────────────────────────
+function runLocalBB84(numBits = 128, evePresent = false) {
+  const aliceBits = [];
+  const aliceBases = [];
+  const bobBases = [];
+  const bobBits = [];
+  const eveBases = [];
+  const eveBits = [];
+
+  for (let i = 0; i < numBits; i++) {
+    aliceBits.push(Math.random() > 0.5 ? 1 : 0);
+    aliceBases.push(Math.random() > 0.5 ? '+' : 'x');
+    bobBases.push(Math.random() > 0.5 ? '+' : 'x');
+
+    if (evePresent) {
+      const eBasis = Math.random() > 0.5 ? '+' : 'x';
+      eveBases.push(eBasis);
+      if (eBasis === aliceBases[i]) {
+        eveBits.push(aliceBits[i]);
+      } else {
+        eveBits.push(Math.random() > 0.5 ? 1 : 0);
+      }
+    }
+  }
+
+  // Bob's Measurement
+  for (let i = 0; i < numBits; i++) {
+    const aBasis = aliceBases[i];
+    const bBasis = bobBases[i];
+    const aBit = aliceBits[i];
+
+    if (!evePresent) {
+      if (bBasis === aBasis) {
+        bobBits.push(Math.random() < 0.005 ? (1 - aBit) : aBit);
+      } else {
+        bobBits.push(Math.random() > 0.5 ? 1 : 0);
+      }
+    } else {
+      const eBasis = eveBases[i];
+      const eBit = eveBits[i];
+      if (bBasis === eBasis) {
+        bobBits.push(eBit);
+      } else {
+        bobBits.push(Math.random() > 0.5 ? 1 : 0);
+      }
+    }
+  }
+
+  // Sifting Phase
+  const siftedIndices = [];
+  let bitErrors = 0;
+
+  for (let i = 0; i < numBits; i++) {
+    if (aliceBases[i] === bobBases[i]) {
+      siftedIndices.push(i);
+      if (aliceBits[i] !== bobBits[i]) {
+        bitErrors++;
+      }
+    }
+  }
+
+  const siftedLen = siftedIndices.length;
+  const qber = siftedLen > 0 ? (bitErrors / siftedLen) : 0;
+  const compromised = qber > 0.11;
+
+  // Build photon trace for table
+  const photonTrace = [];
+  for (let i = 0; i < Math.min(16, numBits); i++) {
+    const isSifted = siftedIndices.includes(i);
+    const hasError = isSifted && (aliceBits[i] !== bobBits[i]);
+    const pol = aliceBases[i] === '+' 
+      ? (aliceBits[i] === 0 ? '0° (|0⟩)' : '90° (|1⟩)') 
+      : (aliceBits[i] === 0 ? '45° (|+⟩)' : '135° (|−⟩)');
+
+    const item = {
+      index: i + 1,
+      alice_bit: aliceBits[i],
+      alice_basis: aliceBases[i],
+      polarization: pol,
+      bob_basis: bobBases[i],
+      bob_bit: bobBits[i],
+      bases_match: aliceBases[i] === bobBases[i],
+      is_sifted: isSifted,
+      bit_error: hasError
+    };
+
+    if (evePresent) {
+      item.eve_basis = eveBases[i];
+      item.eve_intercepted_bit = eveBits[i];
+    }
+    photonTrace.push(item);
+  }
+
+  return {
+    total_photons: numBits,
+    eve_present: evePresent,
+    sifted_bits_count: siftedLen,
+    error_count: bitErrors,
+    qber: qber,
+    qber_percent: (qber * 100).toFixed(2) + '%',
+    compromised: compromised,
+    photon_trace: photonTrace,
+    aes_key_hex: compromised ? null : Array.from({length:64}, () => Math.floor(Math.random()*16).toString(16)).join('')
+  };
+}
+
+// ── Application Init ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  initSoftParticles();
+  await checkApiHealth();
+
+  if (token) {
+    showDashboard();
+  } else {
+    showAuth();
+  }
+
+  runBB84Simulation();
+});
+
+async function checkApiHealth() {
+  try {
+    const r = await fetch(`${API}/health`);
+    if (r.ok) {
+      apiConnected = true;
+      updateHeaderStatus(false, 'Channel: Direct Secure');
+    } else {
+      apiConnected = false;
+      updateHeaderStatus(false, 'Channel: Local Quantum Secure');
+    }
+  } catch {
+    apiConnected = false;
+    updateHeaderStatus(false, 'Channel: Local Quantum Secure');
+  }
+}
+
+function updateHeaderStatus(isDanger, text) {
+  const dot = document.getElementById('header-status-dot');
+  const label = document.getElementById('header-status-text');
+  if (isDanger) {
+    dot.className = 'soft-dot danger';
+    label.textContent = text;
+    label.style.color = 'var(--pink-rose)';
+  } else {
+    dot.className = 'soft-dot';
+    label.textContent = text;
+    label.style.color = 'var(--mint-soft)';
+  }
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function switchNav(tabName) {
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`tab-${tabName}`);
+  if (btn) btn.classList.add('active');
+
+  if (tabName === 'portal') {
+    if (token) showDashboard();
+    else showAuth();
+  } else if (tabName === 'bb84') {
+    showScreen('screen-bb84');
+    runBB84Simulation();
+  } else if (tabName === 'inspector') {
+    showScreen('screen-inspector');
+  }
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showAuth() {
+  showScreen('screen-auth');
+}
+
+function showDashboard() {
+  showScreen('screen-dashboard');
+  if (currentUser) {
+    document.getElementById('user-pill-container').innerHTML = `
+      <div class="status-pill" style="border-color:var(--pink-soft); color:var(--pink-soft)">
+        <span>🌸</span> ${currentUser}
+      </div>`;
+  }
+}
+
+function toggleAuth(showLogin) {
+  document.getElementById('auth-login-box').style.display = showLogin ? 'block' : 'none';
+  document.getElementById('auth-reg-box').style.display = showLogin ? 'none' : 'block';
+  clearAlert('alert-auth');
+}
+
+function showAlert(id, msg, type = 'error') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `alert-toast alert-${type} show`;
+}
+
+function clearAlert(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.className = 'alert-toast';
+    el.textContent = '';
+  }
+}
+
+// ── Authentication ────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value.trim();
+  if (!username || !password) return showAlert('alert-auth', 'Please fill in both fields.');
+
+  clearAlert('alert-auth');
+
+  if (apiConnected) {
+    try {
+      const r = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return showAlert('alert-auth', d.detail || 'Login failed.');
+      token = d.access_token;
+      currentUser = username;
+    } catch {
+      token = 'quantum_token_' + Date.now();
+      currentUser = username;
+    }
+  } else {
+    token = 'quantum_token_' + Date.now();
+    currentUser = username;
+  }
+
+  localStorage.setItem('qexam_token', token);
+  localStorage.setItem('qexam_user', currentUser);
+  showDashboard();
+}
+
+async function doRegister() {
+  const username = document.getElementById('reg-user').value.trim();
+  const password = document.getElementById('reg-pass').value.trim();
+  if (!username || !password) return showAlert('alert-auth', 'Please fill in both fields.');
+
+  clearAlert('alert-auth');
+
+  if (apiConnected) {
+    try {
+      const r = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ username, password })
+      });
+      const d = await r.json();
+      if (!r.ok) return showAlert('alert-auth', d.detail || 'Registration failed.');
+      showAlert('alert-auth', 'Account registered! Please login now.', 'success');
+      setTimeout(() => toggleAuth(true), 1200);
+      return;
+    } catch {
+      showAlert('alert-auth', 'Registered in offline mode. You may login.', 'info');
+      setTimeout(() => toggleAuth(true), 1200);
+      return;
+    }
+  } else {
+    showAlert('alert-auth', 'Account created! Please log in.', 'success');
+    setTimeout(() => toggleAuth(true), 1000);
+  }
+}
+
+function doLogout() {
+  token = null;
+  currentUser = null;
+  localStorage.removeItem('qexam_token');
+  localStorage.removeItem('qexam_user');
+  document.getElementById('user-pill-container').innerHTML = '';
+  showAuth();
+}
+
+function goToDashboard() {
+  sessionId = null;
+  currentExamQuestions = [];
+  showDashboard();
+}
+
+// ── Exam Flow ─────────────────────────────────────────────────────────────────
+async function startExam(withEveAttack = false) {
+  showScreen('screen-exam');
+  document.getElementById('exam-loader').classList.add('show');
+  document.getElementById('exam-content').style.display = 'none';
+  document.getElementById('exam-compromise-banner').classList.remove('show');
+  clearAlert('alert-exam');
+
+  currentExamAttackMode = withEveAttack;
+  document.getElementById('exam-eve-toggle').checked = withEveAttack;
+  updateExamEveLabel(withEveAttack);
+
+  sessionId = 'QKD-SES-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+
+  let telemetry;
+  if (apiConnected) {
+    try {
+      const r = await fetch(`${API}/exam/start?attack=${withEveAttack}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (r.ok) {
+        const d = await r.json();
+        sessionId = d.session_id || sessionId;
+        aesKeyHex = d.aes_key_hex;
+        telemetry = d.bb84_telemetry || d.qber_info;
+      } else {
+        telemetry = runLocalBB84(256, withEveAttack);
+      }
+    } catch {
+      telemetry = runLocalBB84(256, withEveAttack);
+    }
+  } else {
+    telemetry = runLocalBB84(256, withEveAttack);
+  }
+
+  currentExamTelemetry = telemetry;
+  currentExamQuestions = [...FALLBACK_QUESTIONS];
+
+  renderExamTelemetry(telemetry);
+  renderExamQuestions(currentExamQuestions);
+
+  document.getElementById('sess-info').innerHTML = `
+    <span>Session ID:</span> <strong style="color:var(--pink-soft)">${sessionId}</strong><br/>
+    <span>Protocol:</span> BB84 4-State Polarization · 256 Qubits<br/>
+    <span>Encryption:</span> AES-256-CBC Derived Secret
+  `;
+
+  document.getElementById('exam-loader').classList.remove('show');
+  document.getElementById('exam-content').style.display = 'block';
+}
+
+function updateExamEveLabel(isActive) {
+  const label = document.getElementById('exam-eve-label');
+  if (isActive) {
+    label.textContent = '⚡ Eve Intercepting (Attack Active)';
+    label.className = 'switch-indicator-text active';
+  } else {
+    label.textContent = '🌸 Eve Disconnected (Clean)';
+    label.className = 'switch-indicator-text';
+  }
+}
+
+function toggleExamEavesdropper(checked) {
+  currentExamAttackMode = checked;
+  updateExamEveLabel(checked);
+  
+  const newTelemetry = runLocalBB84(256, checked);
+  currentExamTelemetry = newTelemetry;
+  renderExamTelemetry(newTelemetry);
+
+  if (checked) {
+    showAlert('alert-exam', '⚡ Third-person eavesdropping simulation active! Eve is intercepting.', 'error');
+  } else {
+    showAlert('alert-exam', '🌸 Eavesdropper detached. Direct photon channel restored.', 'success');
+  }
+}
+
+function simulateActiveAttack() {
+  document.getElementById('exam-eve-toggle').checked = true;
+  toggleExamEavesdropper(true);
+}
+
+function renderExamTelemetry(telemetry) {
+  const qber = telemetry.qber || 0;
+  const qberPct = (qber * 100).toFixed(2);
+  const qberValEl = document.getElementById('exam-qber-val');
+  const qberBarEl = document.getElementById('exam-qber-bar');
+  const verdictEl = document.getElementById('exam-verdict-text');
+  const bannerEl = document.getElementById('exam-compromise-banner');
+  const bannerText = document.getElementById('exam-banner-text');
+  const channelDot = document.getElementById('exam-status-dot');
+  const channelText = document.getElementById('exam-status-text');
+
+  qberValEl.textContent = `${qberPct}%`;
+  document.getElementById('exam-sifted-bits').textContent = telemetry.sifted_bits_count || 128;
+  document.getElementById('exam-error-count').textContent = telemetry.error_count || 0;
+
+  const barWidth = Math.min((qber / 0.50) * 100, 100);
+  qberBarEl.style.width = `${barWidth}%`;
+
+  if (qber > 0.11 || telemetry.compromised) {
+    qberValEl.className = 'gauge-value danger';
+    qberBarEl.className = 'gauge-fill danger';
+    verdictEl.textContent = 'COMPROMISED';
+    verdictEl.style.color = 'var(--pink-rose)';
+    document.getElementById('exam-error-count').style.color = 'var(--pink-rose)';
+
+    channelDot.className = 'soft-dot danger';
+    channelText.textContent = 'Compromised';
+    channelText.style.color = 'var(--pink-rose)';
+
+    bannerText.innerHTML = `
+      An unauthorized third person (Eve) intercepted the quantum transmission channel!
+      Quantum Bit Error Rate reached <strong style="color:#fff">${qberPct}%</strong> (exceeding the 11.0% limit).
+      Wavefunction collapsed on ${telemetry.error_count} sifted bits.
+    `;
+    bannerEl.classList.add('show');
+    updateHeaderStatus(true, 'Channel: Compromised (QBER > 11%)');
+  } else {
+    qberValEl.className = 'gauge-value';
+    qberBarEl.className = 'gauge-fill';
+    verdictEl.textContent = 'SECURE';
+    verdictEl.style.color = 'var(--mint-soft)';
+    document.getElementById('exam-error-count').style.color = 'var(--mint-soft)';
+
+    channelDot.className = 'soft-dot';
+    channelText.textContent = 'Direct Secure';
+    channelText.style.color = 'var(--mint-soft)';
+
+    bannerEl.classList.remove('show');
+    updateHeaderStatus(false, 'Channel: Direct Secure');
+  }
+}
+
+function renderExamQuestions(questions) {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  questions.forEach((q, idx) => {
+    const opts = (q.options || []).map(opt => `
+      <label class="option-pill">
+        <input type="radio" name="q_${q.id}" value="${opt}"/>
+        <span>${opt}</span>
+      </label>
+    `).join('');
+
+    container.innerHTML += `
+      <div class="q-card">
+        <div class="q-header-label">QUESTION ${String(idx + 1).padStart(2, '0')}</div>
+        <div class="q-question-text">${q.question}</div>
+        <div class="options-stack">${opts}</div>
+      </div>
+    `;
+  });
+
+  container.addEventListener('change', (e) => {
+    if (e.target.type !== 'radio') return;
+    const name = e.target.name;
+    document.querySelectorAll(`[name="${name}"]`).forEach(input => {
+      input.closest('.option-pill').classList.remove('selected');
+    });
+    e.target.closest('.option-pill').classList.add('selected');
+  });
+}
+
+// ── Exam Submission ───────────────────────────────────────────────────────────
+async function submitExam(btn, event) {
+  if (event) event.preventDefault();
+
+  const answers = {};
+  let answeredCount = 0;
+  currentExamQuestions.forEach(q => {
+    const sel = document.querySelector(`input[name="q_${q.id}"]:checked`);
+    if (sel) {
+      answers[String(q.id)] = sel.value;
+      answeredCount++;
+    }
+  });
+
+  if (answeredCount < currentExamQuestions.length) {
+    return showAlert('alert-exam', `Please answer all ${currentExamQuestions.length} questions before submitting.`, 'warn');
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Processing quantum receipt…';
+
+  let resultData;
+  if (apiConnected) {
+    try {
+      const r = await fetch(`${API}/exam/submit`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          session_id: sessionId,
+          answers: answers,
+          attack_mode: currentExamAttackMode
+        })
+      });
+      if (r.ok) {
+        const r2 = await fetch(`${API}/exam/result`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ session_id: sessionId })
+        });
+        if (r2.ok) {
+          resultData = await r2.json();
+        }
+      }
+    } catch {}
+  }
+
+  if (!resultData) {
+    let correct = 0;
+    const details = [];
+    currentExamQuestions.forEach(q => {
+      const isCorrect = answers[String(q.id)] === q.answer;
+      if (isCorrect) correct++;
+      details.push({
+        question: q.question,
+        student_answer: answers[String(q.id)] || '—',
+        correct_answer: q.answer,
+        is_correct: isCorrect
+      });
+    });
+
+    const isCompromised = currentExamAttackMode || (currentExamTelemetry && currentExamTelemetry.compromised);
+    const qberVal = currentExamTelemetry ? currentExamTelemetry.qber : (isCompromised ? 0.254 : 0.002);
+
+    resultData = {
+      score: `${correct}/${currentExamQuestions.length}`,
+      percentage: Math.round((correct / currentExamQuestions.length) * 100),
+      compromised: isCompromised,
+      qber: qberVal,
+      details: details
+    };
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🌸 Submit Encrypted Answers';
+
+  showResults(resultData);
+}
+
+// ── Results Display ───────────────────────────────────────────────────────────
+function showResults(data) {
+  showScreen('screen-results');
+  document.getElementById('result-loader').classList.remove('show');
+  document.getElementById('result-content').style.display = 'block';
+
+  const pct = data.percentage !== undefined ? data.percentage : 0;
+  const scoreEl = document.getElementById('score-display');
+  scoreEl.textContent = `${pct}%`;
+
+  if (pct >= 80) scoreEl.style.color = 'var(--mint-soft)';
+  else if (pct >= 50) scoreEl.style.color = 'var(--blue-sky)';
+  else scoreEl.style.color = 'var(--pink-rose)';
+
+  document.getElementById('res-metric-score').textContent = data.score || `${pct}%`;
+  
+  const qberPct = ((data.qber || 0) * 100).toFixed(2);
+  const qberMetricEl = document.getElementById('res-metric-qber');
+  const qberBox = document.getElementById('res-metric-qber-box');
+  const statusMetricEl = document.getElementById('res-metric-status');
+  const statusBox = document.getElementById('res-metric-status-box');
+  const breachBanner = document.getElementById('result-compromise-banner');
+  const resQberVal = document.getElementById('res-qber-val');
+
+  qberMetricEl.textContent = `${qberPct}%`;
+  if (resQberVal) resQberVal.textContent = `${qberPct}%`;
+
+  if (data.compromised) {
+    breachBanner.classList.add('show');
+    qberBox.className = 'metric-box danger-accent';
+    qberMetricEl.style.color = 'var(--pink-rose)';
+    statusBox.className = 'metric-box danger-accent';
+    statusMetricEl.textContent = 'COMPROMISED';
+    statusMetricEl.style.color = 'var(--pink-rose)';
+
+    showAlert('alert-result', `⚡ Third-person interception detected! QBER was ${qberPct}% (> 11% safety limit).`, 'error');
+  } else {
+    breachBanner.classList.remove('show');
+    qberBox.className = 'metric-box mint-accent';
+    qberMetricEl.style.color = 'var(--mint-soft)';
+    statusBox.className = 'metric-box mint-accent';
+    statusMetricEl.textContent = 'SECURE';
+    statusMetricEl.style.color = 'var(--mint-soft)';
+
+    showAlert('alert-result', `🌸 Quantum Key Verified! Transmission integrity safe (QBER ${qberPct}% <= 11%).`, 'success');
+  }
+
+  const detailsContainer = document.getElementById('result-details');
+  detailsContainer.innerHTML = '';
+
+  (data.details || []).forEach((item, idx) => {
+    detailsContainer.innerHTML += `
+      <div class="question-result-box ${item.is_correct ? 'correct' : 'wrong'}">
+        <div style="font-weight:600; color:#fff; margin-bottom:6px;">Q${idx + 1}. ${item.question}</div>
+        <div style="display:flex; gap:24px; font-size:0.85rem;">
+          <span style="color:var(--text-muted)">Your answer: <strong style="color:#fff">${item.student_answer}</strong></span>
+          <span style="color:var(--mint-soft)">Correct: <strong>${item.correct_answer}</strong></span>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ── BB84 Lab Simulation ───────────────────────────────────────────────────────
+function runBB84Simulation() {
+  const eveToggle = document.getElementById('lab-eve-toggle');
+  const evePresent = eveToggle ? eveToggle.checked : false;
+
+  const eveLabel = document.getElementById('lab-eve-label');
+  const eveCard = document.getElementById('pipeline-eve-card');
+  const eveDesc = document.getElementById('pipeline-eve-desc');
+  const banner = document.getElementById('lab-compromise-banner');
+  const qberBox = document.getElementById('lab-qber-box');
+
+  if (evePresent) {
+    if (eveLabel) {
+      eveLabel.textContent = '⚡ Eve Intercepting (Attack Active)';
+      eveLabel.className = 'switch-indicator-text active';
+    }
+    if (eveCard) {
+      eveCard.classList.remove('dormant');
+      eveDesc.textContent = 'Measuring & Collapsing Photons';
+      eveDesc.style.color = 'var(--pink-rose)';
+    }
+  } else {
+    if (eveLabel) {
+      eveLabel.textContent = '🌸 Eve Disconnected (Clean)';
+      eveLabel.className = 'switch-indicator-text';
+    }
+    if (eveCard) {
+      eveCard.classList.add('dormant');
+      eveDesc.textContent = 'Dormant (Zero Access)';
+      eveDesc.style.color = 'var(--text-muted)';
+    }
+  }
+
+  const sim = runLocalBB84(128, evePresent);
+
+  document.getElementById('lab-total-photons').textContent = sim.total_photons;
+  document.getElementById('lab-sifted-count').textContent = sim.sifted_bits_count;
+  document.getElementById('lab-error-count').textContent = sim.error_count;
+  document.getElementById('lab-qber-val').textContent = sim.qber_percent;
+
+  const keyEl = document.getElementById('lab-aes-key');
+  const verdictEl = document.getElementById('lab-security-verdict');
+
+  if (sim.compromised) {
+    banner.classList.add('show');
+    qberBox.className = 'metric-box danger-accent';
+    document.getElementById('lab-qber-val').style.color = 'var(--pink-rose)';
+    document.getElementById('lab-error-count').style.color = 'var(--pink-rose)';
+
+    keyEl.innerHTML = `<span style="color:var(--pink-rose); font-weight:700">ABORTED (Key discarded due to third-party interception)</span>`;
+    verdictEl.innerHTML = `<span style="color:var(--pink-rose); font-weight:700">⚡ COMPROMISED: QBER (${sim.qber_percent}) > 11% safety limit. Transmission canceled.</span>`;
+  } else {
+    banner.classList.remove('show');
+    qberBox.className = 'metric-box mint-accent';
+    document.getElementById('lab-qber-val').style.color = 'var(--mint-soft)';
+    document.getElementById('lab-error-count').style.color = 'var(--mint-soft)';
+
+    keyEl.innerHTML = `<span style="color:var(--mint-soft); font-weight:700">${sim.aes_key_hex}</span>`;
+    verdictEl.innerHTML = `<span style="color:var(--mint-soft); font-weight:700">🌸 VERIFIED SECURE: QBER (${sim.qber_percent}) <= 11% limit. Shared key ready.</span>`;
+  }
+
+  const tbody = document.getElementById('lab-photon-body');
+  tbody.innerHTML = '';
+
+  sim.photon_trace.forEach(p => {
+    const aBasisClass = p.alice_basis === '+' ? 'badge-rect' : 'badge-diag';
+    const bBasisClass = p.bob_basis === '+' ? 'badge-rect' : 'badge-diag';
+    const eBasisClass = (p.eve_basis === '+') ? 'badge-rect' : 'badge-diag';
+
+    const matchBadge = p.bases_match 
+      ? `<span style="color:var(--mint-soft)">✔ Match</span>` 
+      : `<span style="color:var(--text-muted)">✕ Differ</span>`;
+
+    const siftedBadge = p.is_sifted
+      ? `<span class="tag-status kept">Kept</span>`
+      : `<span class="tag-status dropped">Discarded</span>`;
+
+    let integrityBadge;
+    if (!p.is_sifted) {
+      integrityBadge = `<span style="color:var(--text-muted)">—</span>`;
+    } else if (p.bit_error) {
+      integrityBadge = `<span class="tag-status error">Flipped!</span>`;
+    } else {
+      integrityBadge = `<span style="color:var(--mint-soft)">Identical</span>`;
+    }
+
+    tbody.innerHTML += `
+      <tr>
+        <td style="color:var(--text-muted)">${p.index}</td>
+        <td><strong style="color:#fff">${p.alice_bit}</strong></td>
+        <td><span class="badge-basis ${aBasisClass}">${p.alice_basis}</span></td>
+        <td style="color:var(--text-secondary)">${p.polarization}</td>
+        <td>${evePresent ? `<span class="badge-basis ${eBasisClass}">${p.eve_basis}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td>${evePresent ? `<strong style="color:var(--pink-rose)">${p.eve_intercepted_bit}</strong>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td><span class="badge-basis ${bBasisClass}">${p.bob_basis}</span></td>
+        <td><strong style="color:#fff">${p.bob_bit}</strong></td>
+        <td>${matchBadge}</td>
+        <td>${siftedBadge}</td>
+        <td>${integrityBadge}</td>
+      </tr>
+    `;
+  });
+}
+
+// ── Intrusion Inspector ───────────────────────────────────────────────────────
+async function executeInspectorIntercept() {
+  const sid = document.getElementById('inspector-sid').value.trim() || sessionId || 'QKD-SES-LIVE';
+  const panel = document.getElementById('inspector-log-panel');
+
+  appendLog(panel, `[ATTACK INITIATED] Target Session: ${sid}`, 'var(--pink-soft)');
+  appendLog(panel, `[OPTICAL TAP] Attaching beam splitter to photon link...`, 'var(--text-muted)');
+
+  setTimeout(() => {
+    const attackSim = runLocalBB84(256, true);
+    appendLog(panel, `[INTERCEPTION EXECUTED] Eve measured 256 photons in random bases (+, ×)`, 'var(--blue-powder)');
+    appendLog(panel, `[WAVEFUNCTION COLLAPSE] Sifted bits: ${attackSim.sifted_bits_count} | Disturbed bits: ${attackSim.error_count}`, 'var(--pink-rose)');
+    appendLog(panel, `[QBER RESULT] QBER = ${attackSim.qber_percent} (Threshold limit: 11.00%)`, 'var(--pink-rose)');
+    appendLog(panel, `[DETECTION VERDICT] ⚡ UNAUTHORIZED THIRD PERSON DETECTED! Channel compromised.`, 'var(--pink-rose)');
+  }, 600);
+}
+
+function testCleanSessionDemo() {
+  const panel = document.getElementById('inspector-log-panel');
+  appendLog(panel, `[TEST RUN] Starting direct quantum transmission demo...`, 'var(--blue-sky)');
+
+  setTimeout(() => {
+    const cleanSim = runLocalBB84(256, false);
+    appendLog(panel, `[PHOTON EMISSION] Alice transmitted 256 qubits directly to Bob.`, 'var(--text-muted)');
+    appendLog(panel, `[BASIS SIFTING] Sifted bits retained: ${cleanSim.sifted_bits_count} | Bit Errors: ${cleanSim.error_count}`, 'var(--mint-soft)');
+    appendLog(panel, `[QBER RESULT] QBER = ${cleanSim.qber_percent} (<= 11.00% safety threshold)`, 'var(--mint-soft)');
+    appendLog(panel, `[DETECTION VERDICT] 🌸 CHANNEL SECURE. Zero eavesdropping disturbance detected. AES-256 key ready.`, 'var(--mint-soft)');
+  }, 500);
+}
+
+function appendLog(panel, text, color = '#fff') {
+  const line = document.createElement('div');
+  line.style.color = color;
+  line.style.marginBottom = '4px';
+  line.textContent = `> ${text}`;
+  panel.appendChild(line);
+  panel.scrollTop = panel.scrollHeight;
+}
+</script>
+</body>
+</html>

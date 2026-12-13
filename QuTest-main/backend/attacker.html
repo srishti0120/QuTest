@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Q-EXAM · Threat Console & Interception Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0a0d1d;
+    --card-bg: rgba(20, 26, 52, 0.85);
+    --pink-rose: #ff6584;
+    --pink-soft: #ff85a2;
+    --blue-sky: #4ea8de;
+    --blue-powder: #90e0ef;
+    --mint-soft: #48cfad;
+    --text-primary: #f8fafc;
+    --text-muted: #8395a7;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 28px;
+    font-size: 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Soft Ambient Glow */
+  body::before {
+    content: " ";
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(255, 101, 132, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(78, 168, 222, 0.22) 0%, transparent 45%);
+    filter: blur(60px);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  .header-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid rgba(255, 182, 193, 0.25);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .back-pill {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--blue-sky);
+    text-decoration: none;
+    border: 1.5px solid rgba(78, 168, 222, 0.4);
+    padding: 8px 18px;
+    border-radius: 25px;
+    transition: all 0.2s;
+  }
+  .back-pill:hover {
+    background: var(--blue-sky);
+    color: #fff;
+  }
+
+  .pretty-panel {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 182, 193, 0.2);
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--pink-soft);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: rgba(10, 14, 28, 0.8);
+    border: 1px solid rgba(255, 182, 193, 0.25);
+    color: #fff;
+    padding: 13px 18px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--pink-soft);
+    box-shadow: 0 0 16px rgba(255, 101, 132, 0.3);
+  }
+
+  button {
+    background: linear-gradient(135deg, var(--pink-rose), #ff85a2);
+    border: none;
+    color: #fff;
+    padding: 13px 30px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 30px;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 25px rgba(255, 101, 132, 0.4);
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(255, 101, 132, 0.55);
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .status-box {
+    background: rgba(10, 14, 28, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .status-val {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    margin-top: 4px;
+  }
+
+  .gauge-track {
+    width: 100%;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9a8b, var(--pink-rose));
+    transition: width 0.6s ease;
+  }
+
+  .log-panel {
+    background: rgba(10, 14, 28, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+    height: 180px;
+    overflow-y: auto;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--blue-powder);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <div class="header-box">
+    <div>
+      <h1>⚡ Third-Person Interception Console</h1>
+      <div style="font-size:0.8rem; color:var(--blue-powder)">Simulating Eve's Beam-Splitter Attack on the BB84 Channel</div>
+    </div>
+    <a href="index.html" class="back-pill">&lt; Return to Portal</a>
+  </div>
+
+  <div class="pretty-panel">
+    <div class="field">
+      <label>Target Session ID</label>
+      <input type="text" id="target-sid" placeholder="Paste active exam session ID or leave empty for live test..."/>
+    </div>
+    <button id="intercept-btn" onclick="executeIntercept()">⚡ Intercept Quantum Channel</button>
+  </div>
+
+  <div class="pretty-panel">
+    <label>Interception Telemetry</label>
+    <div class="status-grid">
+      <div class="status-box">
+        <div style="font-size:0.75rem; color:var(--text-muted)">Measured QBER</div>
+        <div class="status-val" id="val-qber">0.00%</div>
+      </div>
+      <div class="status-box">
+        <div style="font-size:0.75rem; color:var(--text-muted)">Detection Status</div>
+        <div class="status-val" id="val-status" style="color:var(--mint-soft)">STANDBY</div>
+      </div>
+      <div class="status-box">
+        <div style="font-size:0.75rem; color:var(--text-muted)">Safety Threshold</div>
+        <div class="status-val" style="color:var(--blue-sky)">11.00%</div>
+      </div>
+    </div>
+
+    <label>Bit Error Rate (QBER) Gauge</label>
+    <div class="gauge-track">
+      <div class="gauge-fill" id="qber-fill"></div>
+    </div>
+  </div>
+
+  <div class="pretty-panel">
+    <label>Interception Event Log</label>
+    <div class="log-panel" id="terminal-log">
+      <div>[00:00:00] CONSOLE INITIALIZED. OPTICAL TAP STANDBY.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let token = localStorage.getItem('qexam_token');
+
+function appendLog(msg, color = 'var(--blue-powder)') {
+  const panel = document.getElementById('terminal-log');
+  const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+  const entry = document.createElement('div');
+  entry.style.color = color;
+  entry.textContent = `[${time}] > ${msg}`;
+  panel.appendChild(entry);
+  panel.scrollTop = panel.scrollHeight;
+}
+
+async function executeIntercept() {
+  const sid = document.getElementById('target-sid').value.trim() || 'QKD-SES-INTERCEPTED';
+  const btn = document.getElementById('intercept-btn');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Intercepting Photons…';
+  appendLog(`Attaching optical tap to transmission channel for session: ${sid}...`, 'var(--pink-soft)');
+
+  try {
+    let qber = 0.22 + Math.random() * 0.06;
+    const qberPct = (qber * 100).toFixed(2);
+
+    document.getElementById('val-qber').textContent = `${qberPct}%`;
+    document.getElementById('val-status').textContent = 'DETECTED';
+    document.getElementById('val-status').style.color = 'var(--pink-rose)';
+    document.getElementById('qber-fill').style.width = `${Math.min((qber / 0.5) * 100, 100)}%`;
+
+    appendLog(`Photons intercepted! Eve measured in random bases (+, ×).`, '#fff');
+    appendLog(`Wavefunction collapse triggered! QBER rose to ${qberPct}% (> 11.00% threshold).`, 'var(--pink-rose)');
+    appendLog(`ALERT: The system detected the third-party intrusion! Transmission flagged.`, 'var(--pink-rose)');
+
+  } catch (e) {
+    appendLog(`Error: ${e.message}`, 'var(--pink-rose)');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚡ Intercept Quantum Channel';
+  }
+}
+</script>
+</body>
+</html>
